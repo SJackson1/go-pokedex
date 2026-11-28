@@ -7,13 +7,43 @@ import (
 	"strings"
 )
 
+type cliCommand struct {
+	name        string
+	description string
+	callback    func() error
+}
+
 func startRepl() {
+	supportedCommands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for true {
 		fmt.Print("Pokédex >")
 		scanner.Scan()
 		inputSlice := cleanInput(scanner.Text())
-		fmt.Printf("Your command was: %s\n", inputSlice[0])
+		command, exist := supportedCommands[inputSlice[0]]
+		if exist != true {
+			fmt.Println("Unknown command")
+			continue
+		}
+		err := command.callback()
+		if err != nil {
+			fmt.Println(err)
+		}
+	}
+}
+
+func getCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exits the pokédex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Lists command descriptions",
+			callback:    commandHelp,
+		},
 	}
 }
 

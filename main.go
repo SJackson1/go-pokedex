@@ -13,7 +13,19 @@ func main() {
 				description: "Lists command descriptions",
 				callback:    commandHelp,
 			},
+			"map": {
+				name:        "map",
+				description: "Lists next location areas page",
+				callback:    commandMap,
+			},
+			"mapb": {
+				name: "mapb",
+				description: "Lists last location areas page",
+				callback: commandMapb,
+			},
 		},
+		nextUrl:     nil,
+		previousUrl: nil,
 	}
 
 	startRepl(&defaultConfig)

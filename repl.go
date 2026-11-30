@@ -7,13 +7,17 @@ import (
 	"strings"
 )
 
+type config struct {
+	commandRegistry map[string]cliCommand
+}
+
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	supportedCommands := getCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for true {
@@ -25,7 +29,7 @@ func startRepl() {
 			fmt.Println("Unknown command")
 			continue
 		}
-		err := command.callback()
+		err := command.callback(cfg)
 		if err != nil {
 			fmt.Println(err)
 		}

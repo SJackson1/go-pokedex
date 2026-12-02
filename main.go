@@ -1,5 +1,11 @@
 package main
 
+import (
+	"time"
+
+	"github.com/SJackson1/go-pokedex/internal/pokecache"
+)
+
 func main() {
 	defaultConfig := config{
 		commandRegistry: map[string]cliCommand{
@@ -19,13 +25,14 @@ func main() {
 				callback:    commandMap,
 			},
 			"mapb": {
-				name: "mapb",
+				name:        "mapb",
 				description: "Lists last location areas page",
-				callback: commandMapb,
+				callback:    commandMapb,
 			},
 		},
 		nextUrl:     nil,
 		previousUrl: nil,
+		mapCache:    pokecache.NewCache(10 * time.Minute),
 	}
 
 	startRepl(&defaultConfig)

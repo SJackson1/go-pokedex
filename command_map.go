@@ -3,39 +3,52 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
+
+	"github.com/SJackson1/go-pokedex/internal/pokeapi"
 )
+
+type Area struct {
+	Name string
+	Url  string
+}
+
+type Location struct {
+	Count    int
+	Next     *string
+	Previous *string
+	Results  []Area
+}
 
 func commandMap(cfg *config) error {
 	url := "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20"
 	if cfg.nextUrl != nil {
 		url = *cfg.nextUrl
 	}
-	res, err := http.Get(url)
+
+	data, exists := cfg.mapCache.Get(url)
+	if exists {
+		locations, err := decodeJSON(data)
+		if err != nil {
+			return err
+		}
+		for i := 0; i < len(locations.Results); i++ {
+			fmt.Println(locations.Results[i].Name)
+		}
+
+		cfg.nextUrl = locations.Next
+		cfg.previousUrl = locations.Previous
+		return nil
+	}
+	data, err := pokeapi.MapAPIGet(url)
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	cfg.mapCache.Add(url, data)
 
-	type Area struct {
-		Name string
-		Url  string
-	}
-
-	type Location struct {
-		Count    int
-		Next     *string
-		Previous *string
-		Results  []Area
-	}
-
-	var locations Location
-	decoder := json.NewDecoder(res.Body)
-	err = decoder.Decode(&locations)
+	locations, err := decodeJSON(data)
 	if err != nil {
 		return err
 	}
-
 	for i := 0; i < len(locations.Results); i++ {
 		fmt.Println(locations.Results[i].Name)
 	}
@@ -51,31 +64,30 @@ func commandMapb(cfg *config) error {
 		fmt.Println("you're on the first page")
 		return nil
 	}
-	res, err := http.Get(*cfg.previousUrl)
+	data, exists := cfg.mapCache.Get(*cfg.previousUrl)
+	if exists {
+		locations, err := decodeJSON(data)
+		if err != nil {
+			return err
+		}
+		for i := 0; i < len(locations.Results); i++ {
+			fmt.Println(locations.Results[i].Name)
+		}
+
+		cfg.nextUrl = locations.Next
+		cfg.previousUrl = locations.Previous
+		return nil
+	}
+
+	data, err := pokeapi.MapAPIGet(*cfg.previousUrl)
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
-
-	type Area struct {
-		Name string
-		Url  string
-	}
-
-	type Location struct {
-		Count    int
-		Next     *string
-		Previous *string
-		Results  []Area
-	}
-
-	var locations Location
-	decoder := json.NewDecoder(res.Body)
-	err = decoder.Decode(&locations)
+	cfg.mapCache.Add(*cfg.previousUrl, data)
+	locations, err := decodeJSON(data)
 	if err != nil {
 		return err
 	}
-
 	for i := 0; i < len(locations.Results); i++ {
 		fmt.Println(locations.Results[i].Name)
 	}
@@ -83,4 +95,12 @@ func commandMapb(cfg *config) error {
 	cfg.nextUrl = locations.Next
 	cfg.previousUrl = locations.Previous
 	return nil
+}
+
+func decodeJSON(data []byte) (Location, error) {
+	var locations Location
+	if err := json.Unmarshal(data, &locations); err != nil {
+		return Location{}, err
+	}
+	return locations, nil
 }

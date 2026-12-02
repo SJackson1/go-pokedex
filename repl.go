@@ -5,12 +5,14 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"github.com/SJackson1/go-pokedex/internal/pokecache"
 )
 
 type config struct {
 	commandRegistry map[string]cliCommand
 	nextUrl         *string
 	previousUrl     *string
+	mapCache *pokecache.Cache
 }
 
 type cliCommand struct {

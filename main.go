@@ -34,11 +34,16 @@ func main() {
 				description: "Lists location pokemon. Usage: explore <location>",
 				callback: commandExplore,
 			},
+			"catch": {
+				name: "catch",
+				description: "Attempts to catch specified pokemon. Usage: catch <pokemon>",
+				callback: commandCatch,
+			},
 		},
 		nextUrl:         nil,
 		previousUrl:     nil,
-		mapCache:        pokecache.NewCache(10 * time.Minute),
-		mapPokemonCache: pokecache.NewCache(10 * time.Minute),
+		dataCache:        pokecache.NewCache(10 * time.Minute),
+		pokedex: make(map[string]Pokemon),
 	}
 
 	startRepl(&defaultConfig)

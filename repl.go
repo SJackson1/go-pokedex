@@ -13,8 +13,8 @@ type config struct {
 	commandRegistry map[string]cliCommand
 	nextUrl         *string
 	previousUrl     *string
-	mapCache        *pokecache.Cache
-	mapPokemonCache *pokecache.Cache
+	dataCache        *pokecache.Cache
+	pokedex map[string]Pokemon
 }
 
 type cliCommand struct {

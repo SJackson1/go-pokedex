@@ -66,7 +66,7 @@ func commandExplore(cfg *config, location string) error {
 		return fmt.Errorf("Usage: explore <location>")
 	}
 	url := fmt.Sprintf("https://pokeapi.co/api/v2/location-area/%s/", location)
-	data, exists := cfg.mapPokemonCache.Get(url)
+	data, exists := cfg.dataCache.Get(url)
 	if exists {
 		pokemon, err := decodeExploreJSON(data)
 		if err != nil {
@@ -85,7 +85,7 @@ func commandExplore(cfg *config, location string) error {
 	if err != nil {
 		return err
 	}
-	cfg.mapPokemonCache.Add(url,data)
+	cfg.dataCache.Add(url,data)
 	for i := 0; i < len(pokemon.PokemonEncounters); i++ {
 		fmt.Println(pokemon.PokemonEncounters[i].Pokemon.Name)
 	}

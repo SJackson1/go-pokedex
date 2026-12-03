@@ -25,7 +25,7 @@ func commandMap(cfg *config, param string) error {
 		url = *cfg.nextUrl
 	}
 
-	data, exists := cfg.mapCache.Get(url)
+	data, exists := cfg.dataCache.Get(url)
 	if exists {
 		locations, err := decodeMapJSON(data)
 		if err != nil {
@@ -43,7 +43,7 @@ func commandMap(cfg *config, param string) error {
 	if err != nil {
 		return err
 	}
-	cfg.mapCache.Add(url, data)
+	cfg.dataCache.Add(url, data)
 
 	locations, err := decodeMapJSON(data)
 	if err != nil {
@@ -64,7 +64,7 @@ func commandMapb(cfg *config, param string) error {
 		fmt.Println("you're on the first page")
 		return nil
 	}
-	data, exists := cfg.mapCache.Get(*cfg.previousUrl)
+	data, exists := cfg.dataCache.Get(*cfg.previousUrl)
 	if exists {
 		locations, err := decodeMapJSON(data)
 		if err != nil {
@@ -83,7 +83,7 @@ func commandMapb(cfg *config, param string) error {
 	if err != nil {
 		return err
 	}
-	cfg.mapCache.Add(*cfg.previousUrl, data)
+	cfg.dataCache.Add(*cfg.previousUrl, data)
 	locations, err := decodeMapJSON(data)
 	if err != nil {
 		return err

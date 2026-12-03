@@ -3,6 +3,7 @@ package pokeapi
 import (
 	"io"
 	"net/http"
+	"fmt"
 )
 
 func MapAPIGet(url string) ([]byte, error) {
@@ -11,6 +12,10 @@ func MapAPIGet(url string) ([]byte, error) {
 		return nil, err
 	}
 	defer res.Body.Close()
+
+	if res.StatusCode >= 300 {
+		return nil, fmt.Errorf("request failure")
+	}
 
 	data, err := io.ReadAll(res.Body)
 	if err != nil {

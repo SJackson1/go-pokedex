@@ -29,10 +29,16 @@ func main() {
 				description: "Lists last location areas page",
 				callback:    commandMapb,
 			},
+			"explore": {
+				name: "explore",
+				description: "Lists location pokemon. Usage: explore <location>",
+				callback: commandExplore,
+			},
 		},
-		nextUrl:     nil,
-		previousUrl: nil,
-		mapCache:    pokecache.NewCache(10 * time.Minute),
+		nextUrl:         nil,
+		previousUrl:     nil,
+		mapCache:        pokecache.NewCache(10 * time.Minute),
+		mapPokemonCache: pokecache.NewCache(10 * time.Minute),
 	}
 
 	startRepl(&defaultConfig)

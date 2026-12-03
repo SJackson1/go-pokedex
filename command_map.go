@@ -19,7 +19,7 @@ type Location struct {
 	Results  []Area
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, param string) error {
 	url := "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20"
 	if cfg.nextUrl != nil {
 		url = *cfg.nextUrl
@@ -27,7 +27,7 @@ func commandMap(cfg *config) error {
 
 	data, exists := cfg.mapCache.Get(url)
 	if exists {
-		locations, err := decodeJSON(data)
+		locations, err := decodeMapJSON(data)
 		if err != nil {
 			return err
 		}
@@ -45,7 +45,7 @@ func commandMap(cfg *config) error {
 	}
 	cfg.mapCache.Add(url, data)
 
-	locations, err := decodeJSON(data)
+	locations, err := decodeMapJSON(data)
 	if err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, param string) error {
 
 	if cfg.previousUrl == nil {
 		fmt.Println("you're on the first page")
@@ -66,7 +66,7 @@ func commandMapb(cfg *config) error {
 	}
 	data, exists := cfg.mapCache.Get(*cfg.previousUrl)
 	if exists {
-		locations, err := decodeJSON(data)
+		locations, err := decodeMapJSON(data)
 		if err != nil {
 			return err
 		}
@@ -84,7 +84,7 @@ func commandMapb(cfg *config) error {
 		return err
 	}
 	cfg.mapCache.Add(*cfg.previousUrl, data)
-	locations, err := decodeJSON(data)
+	locations, err := decodeMapJSON(data)
 	if err != nil {
 		return err
 	}
@@ -97,7 +97,7 @@ func commandMapb(cfg *config) error {
 	return nil
 }
 
-func decodeJSON(data []byte) (Location, error) {
+func decodeMapJSON(data []byte) (Location, error) {
 	var locations Location
 	if err := json.Unmarshal(data, &locations); err != nil {
 		return Location{}, err

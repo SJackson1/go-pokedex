@@ -44,6 +44,11 @@ func main() {
 				description: "Displays information on caught pokemon. Usage: inspect <pokemon>",
 				callback:    commandInspect,
 			},
+			"pokedex": {
+				name:        "pokedex",
+				description: "Lists caught pokemon",
+				callback:    commandPokedex,
+			},
 		},
 		nextUrl:     nil,
 		previousUrl: nil,

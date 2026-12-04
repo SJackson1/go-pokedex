@@ -30,20 +30,25 @@ func main() {
 				callback:    commandMapb,
 			},
 			"explore": {
-				name: "explore",
+				name:        "explore",
 				description: "Lists location pokemon. Usage: explore <location>",
-				callback: commandExplore,
+				callback:    commandExplore,
 			},
 			"catch": {
-				name: "catch",
+				name:        "catch",
 				description: "Attempts to catch specified pokemon. Usage: catch <pokemon>",
-				callback: commandCatch,
+				callback:    commandCatch,
+			},
+			"inspect": {
+				name:        "inspect",
+				description: "Displays information on caught pokemon. Usage: inspect <pokemon>",
+				callback:    commandInspect,
 			},
 		},
-		nextUrl:         nil,
-		previousUrl:     nil,
-		dataCache:        pokecache.NewCache(10 * time.Minute),
-		pokedex: make(map[string]Pokemon),
+		nextUrl:     nil,
+		previousUrl: nil,
+		dataCache:   pokecache.NewCache(10 * time.Minute),
+		pokedex:     make(map[string]Pokemon),
 	}
 
 	startRepl(&defaultConfig)
